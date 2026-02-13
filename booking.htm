@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Booking - Book Your Ride</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .logo svg {
+            width: 45px;
+            height: 45px;
+            fill: white;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            text-align: left;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #667eea;
+        }
+
+        .form-group input::placeholder {
+            color: #aaa;
+        }
+
+        .price-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .price-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .price-amount {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .price-amount span {
+            font-size: 18px;
+            font-weight: 400;
+        }
+
+        .date-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .date-row .form-group {
+            flex: 1;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            color: #27ae60;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+            text-align: center;
+            padding: 15px;
+            background: #d4edda;
+            border-radius: 10px;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .car-info {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .car-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .car-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .car-info-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .car-info-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                </svg>
+            </div>
+            <h1>Book Your Car</h1>
+            <p class="subtitle">Select your preferred car and booking details</p>
+        </div>
+
+        <!-- Booking Form -->
+        <form id="bookingForm">
+            <!-- Car Type -->
+            <div class="form-group">
+                <label for="carType">Car Type</label>
+                <select id="carType" required>
+                    <option value="">Select Car Type</option>
+                    <option value="sedan">Sedan</option>
+                    <option value="suv">SUV</option>
+                    <option value="luxury">Luxury</option>
+                    <option value="sports">Sports</option>
+                    <option value="electric">Electric</option>
+                    <option value="minivan">Minivan</option>
+                </select>
+                <div class="error-message" id="carTypeError">Please select a car type</div>
+            </div>
+
+            <!-- Car Model -->
+            <div class="form-group">
+                <label for="carModel">Car Model</label>
+                <select id="carModel" required disabled>
+                    <option value="">Select Car Model</option>
+                </select>
+                <div class="error-message" id="carModelError">Please select a car model</div>
+            </div>
+
+            <!-- Car Info Display -->
+            <div class="car-info hidden" id="carInfo">
+                <div class="car-info-item">
+                    <span class="car-info-label">Car Type</span>
+                    <span class="car-info-value" id="infoCarType">-</span>
+                </div>
+                <div class="car-info-item">
+                    <span class="car-info-label">Model</span>
+                    <span class="car-info-value" id="infoCarModel">-</span>
+                </div>
+                <div class="car-info-item">
+                    <span class="car-info-label">Seating Capacity</span>
+                    <span class="car-info-value" id="infoSeats">-</span>
+                </div>
+            </div>
+
+            <!-- Price Display -->
+            <div class="price-display hidden" id="priceDisplay">
+                <div class="price-label">Price per Day</div>
+                <div class="price-amount">₹<span id="priceValue">0</span></div>
+            </div>
+
+            <!-- Date Selection -->
+            <div class="date-row">
+                <div class="form-group">
+                    <label for="pickupDate">Pickup Date</label>
+                    <input type="date" id="pickupDate" required>
+                    <div class="error-message" id="pickupDateError">Please select pickup date</div>
+                </div>
+                <div class="form-group">
+                    <label for="dropoffDate">Drop-off Date</label>
+                    <input type="date" id="dropoffDate" required>
+                    <div class="error-message" id="dropoffDateError">Please select drop-off date</div>
+                </div>
+            </div>
+
+            <!-- Customer Name -->
+            <div class="form-group">
+                <label for="customerName">Your Name</label>
+                <input type="text" id="customerName" placeholder="Enter your full name" required>
+                <div class="error-message" id="customerNameError">Please enter your name</div>
+            </div>
+
+            <!-- Customer Phone -->
+            <div class="form-group">
+                <label for="customerPhone">Phone Number</label>
+                <input type="tel" id="customerPhone" placeholder="Enter your phone number" maxlength="10" required>
+                <div class="error-message" id="customerPhoneError">Please enter a valid phone number</div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary" id="bookNowBtn">Book Now</button>
+        </form>
+
+        <!-- Success Message -->
+        <div class="success-message" id="successMessage">
+            <strong>Booking Confirmed! 🎉</strong><br>
+            Your booking has been submitted successfully.<br>
+            You will receive a confirmation SMS shortly.
+        </div>
+
+        <div class="back-link">
+            <a href="otp..html">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Car Data
+        const carData = {
+            sedan: [
+                { model: 'Honda City', price: 1500, seats: 5 },
+                { model: 'Maruti Swift Dzire', price: 1200, seats: 5 },
+                { model: 'Toyota Etios', price: 1300, seats: 5 },
+                { model: 'Hyundai Verna', price: 1600, seats: 5 },
+                { model: 'Volkswagen Virtus', price: 1700, seats: 5 }
+            ],
+            suv: [
+                { model: 'Mahindra XUV500', price: 2500, seats: 7 },
+                { model: 'Toyota Innova Crysta', price: 2800, seats: 7 },
+                { model: 'Kia Carens', price: 2200, seats: 7 },
+                { model: 'MG Hector Plus', price: 2400, seats: 6 },
+                { model: 'Tata Safari', price: 2600, seats: 7 }
+            ],
+            luxury: [
+                { model: 'BMW 3 Series', price: 5000, seats: 5 },
+                { model: 'Mercedes C-Class', price: 5500, seats: 5 },
+                { model: 'Audi A4', price: 4800, seats: 5 },
+                { model: 'Jaguar XE', price: 5200, seats: 5 },
+                { model: 'Lexus ES', price: 6000, seats: 5 }
+            ],
+            sports: [
+                { model: 'Porsche 718 Boxster', price: 15000, seats: 2 },
+                { model: 'Ford Mustang', price: 8000, seats: 4 },
+                { model: 'Chevrolet Camaro', price: 7000, seats: 4 },
+                { model: 'Dodge Challenger', price: 7500, seats: 4 }
+            ],
+            electric: [
+                { model: 'Tesla Model 3', price: 4500, seats: 5 },
+                { model: 'Tata Nexon EV', price: 2000, seats: 5 },
+                { model: 'MG ZS EV', price: 2200, seats: 5 },
+                { model: 'Hyundai Ioniq 5', price: 3500, seats: 5 }
+            ],
+            minivan: [
+                { model: 'Toyota Innova Hycross', price: 3000, seats: 8 },
+                { model: 'Maruti Ertiga', price: 1400, seats: 7 },
+                { model: 'Renault Triber', price: 1100, seats: 7 },
+                { model: 'Mahindra Marazzo', price: 1600, seats: 8 }
+            ]
+        };
+
+        // DOM Elements
+        const carTypeSelect = document.getElementById('carType');
+        const carModelSelect = document.getElementById('carModel');
+        const carInfoDiv = document.getElementById('carInfo');
+        const priceDisplayDiv = document.getElementById('priceDisplay');
+        const infoCarType = document.getElementById('infoCarType');
+        const infoCarModel = document.getElementById('infoCarModel');
+        const infoSeats = document.getElementById('infoSeats');
+        const priceValue = document.getElementById('priceValue');
+        const pickupDate = document.getElementById('pickupDate');
+        const dropoffDate = document.getElementById('dropoffDate');
+        const customerName = document.getElementById('customerName');
+        const customerPhone = document.getElementById('customerPhone');
+        const bookingForm = document.getElementById('bookingForm');
+        const bookNowBtn = document.getElementById('bookNowBtn');
+        const successMessage = document.getElementById('successMessage');
+
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        pickupDate.min = today;
+        dropoffDate.min = today;
+
+        // Car Type Change Handler
+        carTypeSelect.addEventListener('change', function() {
+            const selectedType = this.value;
+            
+            // Reset car model dropdown
+            carModelSelect.innerHTML = '<option value="">Select Car Model</option>';
+            carModelSelect.disabled = true;
+            
+            // Hide car info and price
+            carInfoDiv.classList.add('hidden');
+            priceDisplayDiv.classList.add('hidden');
+            
+            // Clear errors
+            document.getElementById('carTypeError').classList.remove('show');
+            
+            if (selectedType && carData[selectedType]) {
+                carModelSelect.disabled = false;
+                carData[selectedType].forEach(car => {
+                    const option = document.createElement('option');
+                    option.value = car.model;
+                    option.textContent = car.model;
+                    option.dataset.price = car.price;
+                    option.dataset.seats = car.seats;
+                    carModelSelect.appendChild(option);
+                });
+            }
+        });
+
+        // Car Model Change Handler
+        carModelSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            
+            // Hide car info and price
+            carInfoDiv.classList.add('hidden');
+            priceDisplayDiv.classList.add('hidden');
+            
+            // Clear errors
+            document.getElementById('carModelError').classList.remove('show');
+            
+            if (selectedOption.value) {
+                const carType = carTypeSelect.options[carTypeSelect.selectedIndex].text;
+                const carModel = selectedOption.value;
+                const price = selectedOption.dataset.price;
+                const seats = selectedOption.dataset.seats;
+                
+                // Display car info
+                infoCarType.textContent = carType;
+                infoCarModel.textContent = carModel;
+                infoSeats.textContent = seats + ' Seats';
+                carInfoDiv.classList.remove('hidden');
+                
+                // Display price
+                priceValue.textContent = price;
+                priceDisplayDiv.classList.remove('hidden');
+            }
+        });
+
+        // Date Validation
+        pickupDate.addEventListener('change', function() {
+            dropoffDate.min = this.value;
+            document.getElementById('pickupDateError').classList.remove('show');
+        });
+
+        dropoffDate.addEventListener('change', function() {
+            document.getElementById('dropoffDateError').classList.remove('show');
+        });
+
+        // Phone validation
+        customerPhone.addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '');
+            document.getElementById('customerPhoneError').classList.remove('show');
+        });
+
+        customerName.addEventListener('input', function() {
+            document.getElementById('customerNameError').classList.remove('show');
+        });
+
+        // Form Submission
+        bookingForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let isValid = true;
+            
+            // Validate car type
+            if (!carTypeSelect.value) {
+                document.getElementById('carTypeError').classList.add('show');
+                isValid = false;
+            }
+            
+            // Validate car model
+            if (!carModelSelect.value) {
+                document.getElementById('carModelError').classList.add('show');
+                isValid = false;
+            }
+            
+            // Validate pickup date
+            if (!pickupDate.value) {
+                document.getElementById('pickupDateError').classList.add('show');
+                isValid = false;
+            }
+            
+            // Validate dropoff date
+            if (!dropoffDate.value) {
+                document.getElementById('dropoffDateError').classList.add('show');
+                isValid = false;
+            }
+            
+            // Validate dates
+            if (pickupDate.value && dropoffDate.value && pickupDate.value > dropoffDate.value) {
+                document.getElementById('dropoffDateError').textContent = 'Drop-off date must be after pickup date';
+                document.getElementById('dropoffDateError').classList.add('show');
+                isValid = false;
+            }
+            
+            // Validate customer name
+            if (!customerName.value.trim()) {
+                document.getElementById('customerNameError').classList.add('show');
+                isValid = false;
+            }
+            
+            // Validate phone
+            if (!/^\d{10}$/.test(customerPhone.value)) {
+                document.getElementById('customerPhoneError').classList.add('show');
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                bookingForm.classList.add('shake');
+                setTimeout(() => {
+                    bookingForm.classList.remove('shake');
+                }, 500);
+                return;
+            }
+            
+            // Calculate total days and price
+            const pickup = new Date(pickupDate.value);
+            const dropoff = new Date(dropoffDate.value);
+            const days = Math.ceil((dropoff - pickup) / (1000 * 60 * 60 * 24)) + 1;
+            const pricePerDay = parseInt(carModelSelect.options[carModelSelect.selectedIndex].dataset.price);
+            const totalPrice = days * pricePerDay;
+            
+            // Show success message
+            bookingForm.classList.add('hidden');
+            successMessage.classList.add('show');
+            
+            // Log booking details (in real app, send to server)
+            console.log('Booking Details:', {
+                carType: carTypeSelect.value,
+                carModel: carModelSelect.value,
+                pickupDate: pickupDate.value,
+                dropoffDate: dropoffDate.value,
+                customerName: customerName.value,
+                customerPhone: customerPhone.value,
+                days: days,
+                pricePerDay: pricePerDay,
+                totalPrice: totalPrice
+            });
+        });
+    </script>
+</body>
+</html>
