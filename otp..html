@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .logo svg {
+            width: 40px;
+            height: 40px;
+            fill: white;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .phone-input-group {
+            margin-bottom: 30px;
+        }
+
+        .phone-input-group label {
+            display: block;
+            text-align: left;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .phone-input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .phone-input-wrapper:focus-within {
+            border-color: #667eea;
+        }
+
+        .country-code {
+            background: #f5f5f5;
+            padding: 14px 12px;
+            border: none;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .phone-input {
+            flex: 1;
+            padding: 14px 16px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .otp-section {
+            display: none;
+        }
+
+        .otp-section.active {
+            display: block;
+        }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .otp-input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .otp-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .otp-input.filled {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .resend-section {
+            margin-bottom: 25px;
+        }
+
+        .resend-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .resend-link {
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            margin-left: 5px;
+        }
+
+        .resend-link:hover {
+            text-decoration: underline;
+        }
+
+        .resend-link.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .timer {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .change-number {
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .change-number a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .change-number a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            color: #27ae60;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/>
+            </svg>
+        </div>
+        
+        <h1 id="title">Verify Your Phone</h1>
+        <p id="subtitle">Enter your phone number to receive a verification code</p>
+
+        <!-- Phone Number Section -->
+        <div class="phone-input-group" id="phoneSection">
+            <label for="phone">Phone Number</label>
+            <div class="phone-input-wrapper">
+                <select class="country-code" id="countryCode">
+                    <option value="+1">+1 (US)</option>
+                    <option value="+44">+44 (UK)</option>
+                    <option value="+91" selected>+91 (IN)</option>
+                    <option value="+92">+92 (PK)</option>
+                    <option value="+880">+880 (BD)</option>
+                    <option value="+977">+977 (NP)</option>
+                    <option value="+94">+94 (LK)</option>
+                    <option value="+60">+60 (MY)</option>
+                    <option value="+65">+65 (SG)</option>
+                    <option value="+971">+971 (AE)</option>
+                </select>
+                <input type="tel" class="phone-input" id="phone" placeholder="Enter phone number" maxlength="10">
+            </div>
+            <div class="error-message" id="phoneError">Please enter a valid phone number</div>
+            <button class="btn btn-primary" id="sendOtpBtn" style="margin-top: 20px;">Send OTP</button>
+        </div>
+
+        <!-- OTP Section -->
+        <div class="otp-section" id="otpSection">
+            <p>Enter the 6-digit code sent to <span id="displayPhone"></span></p>
+            
+            <div class="otp-inputs">
+                <input type="text" class="otp-input" maxlength="1" data-index="0">
+                <input type="text" class="otp-input" maxlength="1" data-index="1">
+                <input type="text" class="otp-input" maxlength="1" data-index="2">
+                <input type="text" class="otp-input" maxlength="1" data-index="3">
+                <input type="text" class="otp-input" maxlength="1" data-index="4">
+                <input type="text" class="otp-input" maxlength="1" data-index="5">
+            </div>
+            
+            <div class="resend-section">
+                <span class="resend-text">Didn't receive the code?</span>
+                <span class="resend-link disabled" id="resendLink">
+                    Resend <span class="timer" id="timer"></span>
+                </span>
+            </div>
+            
+            <button class="btn btn-primary" id="verifyOtpBtn">Verify OTP</button>
+            
+            <div class="change-number">
+                <a href="#" id="changeNumber">Change phone number</a>
+            </div>
+            
+            <div class="error-message" id="otpError">Invalid OTP. Please try again.</div>
+            <div class="success-message" id="otpSuccess">OTP verified successfully!</div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const phoneSection = document.getElementById('phoneSection');
+        const otpSection = document.getElementById('otpSection');
+        const phoneInput = document.getElementById('phone');
+        const countryCode = document.getElementById('countryCode');
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+        const otpInputs = document.querySelectorAll('.otp-input');
+        const displayPhone = document.getElementById('displayPhone');
+        const changeNumber = document.getElementById('changeNumber');
+        const resendLink = document.getElementById('resendLink');
+        const timerSpan = document.getElementById('timer');
+        const phoneError = document.getElementById('phoneError');
+        const otpError = document.getElementById('otpError');
+        const otpSuccess = document.getElementById('otpSuccess');
+        const title = document.getElementById('title');
+        const subtitle = document.getElementById('subtitle');
+
+        let countdown;
+        let generatedOTP = '';
+
+        // Phone number validation
+        function validatePhone(phone) {
+            return /^\d{10}$/.test(phone);
+        }
+
+        // Send OTP
+        sendOtpBtn.addEventListener('click', () => {
+            const phone = phoneInput.value.trim();
+            
+            if (!validatePhone(phone)) {
+                phoneError.classList.add('show');
+                phoneInput.parentElement.parentElement.classList.add('shake');
+                setTimeout(() => {
+                    phoneInput.parentElement.parentElement.classList.remove('shake');
+                }, 500);
+                return;
+            }
+
+            phoneError.classList.remove('show');
+            
+            // Generate random 6-digit OTP (in real app, this would come from server)
+            generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            console.log('Generated OTP:', generatedOTP); // For testing purposes
+            
+            // Show OTP section
+            displayPhone.textContent = countryCode.value + ' ' + phone;
+            phoneSection.style.display = 'none';
+            otpSection.classList.add('active');
+            title.textContent = 'Enter Verification Code';
+            subtitle.textContent = 'We sent a verification code to your phone';
+            
+            // Focus first OTP input
+            setTimeout(() => {
+                otpInputs[0].focus();
+            }, 100);
+            
+            // Start countdown for resend
+            startResendTimer();
+        });
+
+        // OTP input handling
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const value = e.target.value;
+                
+                if (value.length === 1) {
+                    input.classList.add('filled');
+                    if (index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    }
+                } else {
+                    input.classList.remove('filled');
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace') {
+                    if (input.value === '' && index > 0) {
+                        otpInputs[index - 1].focus();
+                    }
+                    input.classList.remove('filled');
+                }
+            });
+
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pasteData = e.clipboardData.getData('text');
+                const digits = pasteData.replace(/\D/g, '').split('').slice(0, 6);
+                
+                digits.forEach((digit, i) => {
+                    if (otpInputs[i]) {
+                        otpInputs[i].value = digit;
+                        otpInputs[i].classList.add('filled');
+                    }
+                });
+                
+                // Focus the next empty input
+                const nextEmptyIndex = digits.length < 6 ? digits.length : 5;
+                otpInputs[nextEmptyIndex]?.focus();
+            });
+        });
+
+        // Verify OTP
+        verifyOtpBtn.addEventListener('click', () => {
+            let enteredOTP = '';
+            otpInputs.forEach(input => {
+                enteredOTP += input.value;
+            });
+
+            if (enteredOTP.length !== 6) {
+                otpError.textContent = 'Please enter all 6 digits';
+                otpError.classList.add('show');
+                otpSection.classList.add('shake');
+                setTimeout(() => {
+                    otpSection.classList.remove('shake');
+                }, 500);
+                return;
+            }
+
+            // In real app, verify with server
+            if (enteredOTP === generatedOTP) {
+                otpError.classList.remove('show');
+                otpSuccess.classList.add('show');
+                verifyOtpBtn.disabled = true;
+                verifyOtpBtn.textContent = 'Verified!';
+                
+                // Redirect or handle success
+                setTimeout(() => {
+                    alert('Phone number verified successfully!');
+                }, 500);
+            } else {
+                otpError.textContent = 'Invalid OTP. Please try again.';
+                otpError.classList.add('show');
+                otpSuccess.classList.remove('show');
+                otpSection.classList.add('shake');
+                setTimeout(() => {
+                    otpSection.classList.remove('shake');
+                }, 500);
+                
+                // Clear OTP inputs
+                otpInputs.forEach(input => {
+                    input.value = '';
+                    input.classList.remove('filled');
+                });
+                otpInputs[0].focus();
+            }
+        });
+
+        // Resend OTP
+        resendLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (!resendLink.classList.contains('disabled')) {
+                // Regenerate OTP
+                generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+                console.log('New Generated OTP:', generatedOTP);
+                
+                otpSuccess.classList.remove('show');
+                otpError.classList.remove('show');
+                
+                // Clear and refocus
+                otpInputs.forEach(input => {
+                    input.value = '';
+                    input.classList.remove('filled');
+                });
+                otpInputs[0].focus();
+                
+                startResendTimer();
+            }
+        });
+
+        // Resend timer
+        function startResendTimer() {
+            let seconds = 60;
+            resendLink.classList.add('disabled');
+            timerSpan.textContent = `(${seconds}s)`;
+            
+            countdown = setInterval(() => {
+                seconds--;
+                timerSpan.textContent = `(${seconds}s)`;
+                
+                if (seconds <= 0) {
+                    clearInterval(countdown);
+                    resendLink.classList.remove('disabled');
+                    timerSpan.textContent = '';
+                }
+            }, 1000);
+        }
+
+        // Change phone number
+        changeNumber.addEventListener('click', (e) => {
+            e.preventDefault();
+            clearInterval(countdown);
+            otpSection.classList.remove('active');
+            phoneSection.style.display = 'block';
+            title.textContent = 'Verify Your Phone';
+            subtitle.textContent = 'Enter your phone number to receive a verification code';
+            
+            // Clear OTP inputs
+            otpInputs.forEach(input => {
+                input.value = '';
+                input.classList.remove('filled');
+            });
+            otpError.classList.remove('show');
+            otpSuccess.classList.remove('show');
+            verifyOtpBtn.disabled = false;
+            verifyOtpBtn.textContent = 'Verify OTP';
+        });
+
+        // Phone input - only numbers
+        phoneInput.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/\D/g, '');
+            phoneError.classList.remove('show');
+        });
+
+        // Enter key on phone input
+        phoneInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendOtpBtn.click();
+            }
+        });
+
+        // Enter key on OTP inputs
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && index === 5) {
+                    verifyOtpBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
